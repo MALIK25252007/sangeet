@@ -1,227 +1,885 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icon-192.png">
-<title>Spotify Clone</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#000">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<style>
-*{box-sizing:border-box;margin:0}
-body{background:#05030f;color:#fff;font-family:Georgia,'Times New Roman',serif;height:100vh;height:100dvh;display:grid;grid-template-rows:76px 1fr 110px;grid-template-columns:340px 1fr 380px;gap:10px;padding:0 14px 12px}
-button{background:none;border:0;color:#9ab;cursor:pointer;font-size:18px;font-family:inherit}button:hover{color:#fff}
-header{grid-column:1/4;display:flex;align-items:center;gap:18px;border-bottom:1px solid #fff;padding:0 10px}
-.ic{width:46px;height:46px;border-radius:50%;background:#000;border:1px solid #333;display:grid;place-items:center;font-size:20px;overflow:hidden;color:#fff;flex:none}.ic img{width:100%;height:100%;object-fit:cover}
-.ic:hover{box-shadow:0 0 14px #2d8cff}
-#q{flex:1;background:#242424;border:1px solid #444;color:#fff;padding:14px 20px;border-radius:30px;font-size:16px;font-family:inherit}
-#inst{color:#2d8cff;font-size:24px}
-.side,.main,.now{border-radius:10px;overflow:auto;padding:14px}
-.side{background:#0b0a3a;border:1px solid #1d1d70}.main{background:linear-gradient(160deg,#3a0ca3 0%,#1b0a6b 45%,#0a0630 100%)}
-.now{background:#000;border:1px solid #4b1fc7;padding:0}
-.side h3,.now h3{font-size:26px;font-weight:400;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.chips span,.pills span{border:1px solid #fff;border-radius:12px;padding:2px 10px;margin-right:8px;font-size:17px;display:inline-block}.pills span{margin-bottom:16px;font-size:20px}
-.it{display:flex;gap:12px;align-items:center;padding:8px;border-radius:8px;cursor:pointer;color:#2d8cff;font-weight:700;font-size:18px}.it small{display:block;color:#aab;font-weight:400}
-.it:hover,.it.on{background:#18187a;box-shadow:0 0 12px #2d8cff55}.it img{width:52px;height:52px;border-radius:50%;object-fit:cover}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
-.tile{display:flex;align-items:center;gap:12px;background:#1a1a7a99;border:1px solid #33339a;border-radius:6px;cursor:pointer;color:#2d8cff;font-weight:700;overflow:hidden}
-.tile img{width:56px;height:56px;object-fit:cover}.tile:hover{box-shadow:0 0 18px #2d8cffaa;transform:translateY(-2px)}
-.cards{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px;margin-bottom:20px}
-.card{flex:none;width:236px;padding:10px;border:1px solid #b8860b;border-radius:8px;cursor:pointer;background:#1a0a5a88}.card img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px}
-.card:hover{box-shadow:0 0 18px #ffb34788}.card p{margin-top:8px}.card small{color:#bbb}
-.sub{font-size:14px}h1{font-size:44px;margin:8px 0}h2{margin:6px 0 12px;font-size:24px}.dim{color:#aab}
-.pill{background:#fff;color:#000;border-radius:24px;padding:9px 20px;font-weight:700;font-size:15px;margin:0 8px 14px 0}.pill:hover{color:#000;box-shadow:0 0 14px #fff}
-.row{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;padding:7px;border-radius:6px;cursor:pointer}.row:hover{background:#ffffff1c}
-.row img{width:48px;height:48px;border-radius:4px;object-fit:cover}.row small{color:#bbb;display:block}.row.cur b{color:#1ed760}.on{color:#1ed760!important}
-.now .hd{padding:14px 18px;border-bottom:1px solid #333}
-.big{width:100%;aspect-ratio:1;object-fit:cover;display:block}
-.np{background:linear-gradient(180deg,#4b1fff,#a000d0 70%,#000);padding:14px 18px 20px}.np h1{font-size:46px;color:#c4efd9}
-.about{padding:14px 18px}
-footer{grid-column:1/4;background:#0d0d0d;border-radius:12px;display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;padding:0 20px}
-footer .l{display:flex;gap:12px;align-items:center}footer .l img{width:68px;height:68px;border-radius:6px;object-fit:cover}
-.c{text-align:center}.c button{width:42px;height:42px;border-radius:50%;background:#111;border:1px solid #333;margin:0 4px;font-size:18px;color:#fff}
-.c .pp{background:#fff;color:#000}.bar{display:flex;gap:10px;align-items:center;margin-top:8px;font-size:13px;color:#bbb}.bar input{flex:1;accent-color:#1ed760}
-.v{text-align:right}.v input{accent-color:#1ed760}
-dialog{background:#1b1b4a;color:#fff;border:1px solid #4b1fc7;border-radius:12px;padding:24px;margin:auto}dialog form{display:flex;flex-direction:column;gap:8px;width:330px}
-dialog input,dialog select{background:#0a0a2a;border:1px solid #444;color:#fff;padding:10px;border-radius:6px;font-family:inherit}dialog label{font-size:12px;color:#aab}
-#bnav,#nclose{display:none}
-@media(max-width:900px){
-html,body{overflow-x:hidden;max-width:100vw}
-body{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom);gap:6px}
-header{gap:8px;padding:6px 0;flex:none}header .ic{width:38px;height:38px;font-size:17px}header>.ic:first-child svg{width:38px}
-header .ic[title="Notifications"],header .ic[title="Friends"]{display:none}
-#q{min-width:0;padding:10px 14px;font-size:15px}
-#inst{font-size:0;width:38px;height:38px;border-radius:50%;background:#000;border:1px solid #333;flex:none}#inst::before{content:'⬇';font-size:17px;color:#2d8cff}
-.side,.now{display:none}body.lib .side{display:block;flex:1;min-height:0}body.lib .main{display:none}
-.main{flex:1;min-height:0;padding:10px}h1{font-size:30px}h2{font-size:20px}.pills span{font-size:15px}
-.tiles{grid-template-columns:1fr 1fr;gap:8px}.tile{font-size:14px}.tile img{width:44px;height:44px}.card{width:150px}
-.row{grid-template-columns:44px minmax(0,1fr) auto}.row b,.row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row img{width:44px;height:44px}
-footer{display:flex;flex-direction:column;gap:2px;padding:6px 10px;flex:none;border-radius:10px}
-footer .l img{width:44px;height:44px}.l>div{min-width:0}.l br{display:none}.l b,.l small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.c button{width:34px;height:34px;font-size:15px}.bar{margin-top:4px}.v{display:none}
-#bnav{display:flex;flex:none;justify-content:space-around;background:#0b0a3a;border-radius:10px;padding:4px 0}
-#bnav button{display:flex;flex-direction:column;align-items:center;font-size:18px;color:#cde;padding:2px 10px}#bnav small{font-size:11px;color:#9ab}
-.now.open{display:block;position:fixed;top:0;left:0;right:0;bottom:176px;z-index:50}.now .hd{position:relative}
-#nclose{display:block;position:absolute;right:12px;top:12px;font-size:22px;color:#fff}
-dialog form{width:min(330px,76vw)}
-}
-</style></head><body>
-<header>
- <div class="ic" style="background:none"><img src="icon-192.png" alt="Sangeet logo"></div>
- <button class="ic" onclick="go({t:'home'})">🏠</button>
- <input id="q" placeholder="What do you want to play?">
- <button id="inst">⬇ InstallAPP</button>
- <button class="ic" id="reqBtn" title="Request a song">🎤</button>
- <button class="ic" title="Notifications">🔔</button><button class="ic" title="Friends">👥</button>
- <button class="ic" id="acc" title="Account"></button>
-</header>
-<div class="side"><h3>YourLibrary <span><button class="ic" id="newPl" style="display:none">＋</button></span></h3>
- <div class="chips"><span>Playlist</span><span>Artist</span><span>Albums</span></div><h3 style="margin:14px 0 4px;font-size:22px">Recents</h3><div id="lib"></div></div>
-<div class="main" id="main"></div>
-<div class="now" id="now"><div class="hd"><h3 id="nctx" style="margin:0">Liked Songs</h3><button id="nclose">✕</button></div>
- <img class="big" id="ncover"><div class="np"><h1 id="nt">Unknown</h1><div id="na"></div></div>
- <div class="about"><h2>About the Artist</h2><div id="nab" class="dim"></div></div></div>
-<footer>
- <div class="l"><img id="pcover"><div><b id="pt">Nothing playing</b><br><small id="pa" class="dim"></small></div></div>
- <div class="c"><button id="sh" title="Shuffle">🔀</button><button id="prev">⏮</button><button class="pp" id="pp">▶</button><button id="next">⏭</button><button id="rp" title="Repeat">🔁</button>
-  <div class="bar"><span id="cur">0:00</span><input type="range" id="seek" value="0"><span id="dur">0:00</span></div></div>
- <div class="v">🔊 <input type="range" id="vol" min="0" max="1" step=".05" value=".8"></div>
-</footer>
-<dialog id="reqDlg"><form id="reqForm"><h3>🎤 Request a song</h3><label>Song name</label><input name="song" required><label>Artist name</label><input name="artist" required><label>Movie name (optional)</label><input name="movie"><button class="pill">Send on WhatsApp</button></form></dialog>
-<dialog id="addDlg"><form id="addForm"><h3>Add song (admin)</h3><label>Title</label><input name="title" required><label>Artist</label><input name="artist"><label>Movie / album</label><input name="movie">
- <label>Audio file</label><input type="file" name="audio" accept="audio/*"><label>…or audio URL</label><input name="url"><label>Cover image file</label><input type="file" name="coverFile" accept="image/*"><label>…or cover URL</label><input name="cover"><label>Add to playlist</label><select name="pl" id="plSel"></select><button class="pill">Save</button></form></dialog>
-<nav id="bnav"><button onclick="go({t:'home'})">🏠<small>Home</small></button><button onclick="go({t:'lib'})">📚<small>Library</small></button><button onclick="go({t:'liked'})">♥<small>Liked</small></button><button onclick="go({t:'dl'})">⬇<small>Offline</small></button></nav>
-<audio id="audio"></audio>
-<script src="config.js"></script>
-<script>
-const sb=supabase.createClient(CFG.url,CFG.key,{auth:{flowType:'implicit',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}}), $=id=>document.getElementById(id), audio=$('audio');
-const svg=s=>'data:image/svg+xml,'+encodeURIComponent(s);
-const DEF=svg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#111"/><circle cx="50" cy="38" r="18" fill="#ddd"/><path d="M15 95c0-24 15-34 35-34s35 10 35 34z" fill="#ddd"/></svg>');
-const HEART=svg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4b1fff"/><stop offset="1" stop-color="#c4efd9"/></linearGradient></defs><rect width="100" height="100" fill="url(#g)"/><path d="M50 74C20 52 24 28 40 28c6 0 9 4 10 7 1-3 4-7 10-7 16 0 20 24-10 46z" fill="#fff"/></svg>');
-let dl=new Set(JSON.parse(localStorage.getItem('dl')||'[]'));
-let dbErr='',user=null,admin=false,songs=[],pls=[],links=[],liked=[],results=[],shown=[],queue=[],idx=-1,cur=null,shuffle=false,repeat=0,view={t:'home'};
-const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const fmt=s=>isNaN(s)?'0:00':Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
-const plSongs=p=>links.filter(l=>l.playlist_id===p.id).map(l=>songs.find(s=>s.id===l.song_id)).filter(Boolean);
-const plCover=p=>p.cover||(plSongs(p)[0]||{}).cover||DEF;
-const isLiked=s=>liked.some(x=>String(x.id)===String(s.id)), inLib=s=>songs.some(x=>x.id===s.id);
+<!DOCTYPE html>
+<html>
 
-async function load(){
-  const [s,p,l]=await Promise.all([sb.from('songs').select('*').order('created_at'),sb.from('playlists').select('*').order('created_at'),sb.from('playlist_songs').select('*')]);
-  if((s.error||p.error)&&/fetch|network/i.test((s.error||p.error).message)){const c=JSON.parse(localStorage.getItem('lib')||'null');if(c){({songs,pls,links,liked,admin}=c);dbErr='📴 Offline mode: showing your saved library. Play songs marked ⬇.';return render()}}
-  songs=s.data||[];pls=p.data||[];links=l.data||[];dbErr=[s,p,l].filter(r=>r.error).map(r=>r.error.message).join(' | ');
-  if(user){const k=await sb.from('likes').select('song').order('created_at',{ascending:false});liked=(k.data||[]).map(r=>r.song);
-    const a=await sb.from('admins').select('email');admin=!!(a.data&&a.data.length)}else{liked=[];admin=false}
-  try{localStorage.setItem('lib',JSON.stringify({songs,pls,links,liked,admin}))}catch{}
-  render();
-}
-{const q=new URLSearchParams(location.search+'&'+location.hash.slice(1));if(q.get('error_description'))alert('Login error: '+q.get('error_description'))}
-sb.auth.getSession().then(({data})=>{user=data.session?.user||null;
-  if(user&&(location.hash.includes('access_token')||location.search.includes('code=')))history.replaceState(null,'',location.pathname);load()});
-sb.auth.onAuthStateChange((_e,s)=>{user=s?.user||null;setTimeout(load,0)});
-const login=()=>sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin}});
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>Spotify Clone</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#000">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0
+    }
 
-function render(){
-  document.body.classList.toggle('lib',view.t==='lib');
-  $('acc').innerHTML=`<img referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=DEF" src="${user?.user_metadata?.avatar_url||DEF}">`;
-  $('acc').title=user?'Logged in as '+user.email+(admin?' (admin) — click to log out':' — click to log out'):'Login with Google';
-  $('newPl').style.display=admin?'grid':'none';
-  $('lib').innerHTML=`<div class="it ${view.t==='liked'?'on':''}" onclick="go({t:'liked'})"><img src="${HEART}"><div>LikedSongs<small>Playlist.${liked.length}Songs</small></div></div><div class="it ${view.t==='dl'?'on':''}" onclick="go({t:'dl'})"><img src="${HEART}" style="filter:hue-rotate(120deg)"><div>Downloads<small>Available offline</small></div></div>`+
-   pls.map(p=>`<div class="it ${view.id===p.id?'on':''}" onclick="go({t:'pl',id:'${p.id}'})"><img src="${plCover(p)}"><div>${esc(p.name)}<small>Playlist</small></div></div>`).join('');
-  renderMain(); renderNow();
-}
-function go(v){view=v;render()}
-function listFor(){return view.t==='dl'?[...songs,...liked].filter((s,i,a)=>dl.has(s.url)&&a.findIndex(x=>x.url===s.url)===i):view.t==='liked'?liked:view.t==='pl'?plSongs(pls.find(p=>p.id===view.id)||{id:0}):view.t==='search'?results:songs}
-const tile=(n,img,c)=>`<div class="tile" onclick="${c}"><img src="${img}">${esc(n)}</div>`;
-function renderMain(){
-  shown=listFor(); let h=(dbErr?`<p style="background:#a00;padding:10px;border-radius:6px;margin-bottom:10px">⚠ Database error: ${esc(dbErr)}</p>`:'')+(user&&!admin?`<p class="dim" style="margin-bottom:8px">Logged in as ${esc(user.email)} — not admin</p>`:'');
-  if(view.t==='home'){
-    h=`<div class="pills"><span>ALL</span><span>MUSIC</span><span>PODCASTS</span></div><div class="tiles">${tile('Liked Songs',HEART,"go({t:'liked'})")}${pls.slice(0,7).map(p=>tile(p.name,plCover(p),`go({t:'pl',id:'${p.id}'})`)).join('')}</div>
-     <div class="sub">MADE FOR</div><h2>${esc((user?.user_metadata?.full_name||'YOU').toUpperCase())}</h2>
-     <div class="cards">${pls.map(p=>`<div class="card" onclick="go({t:'pl',id:'${p.id}'})"><img src="${plCover(p)}"><p>${esc(p.name)}</p><small>${plSongs(p).length} songs</small></div>`).join('')}</div><h2>All songs</h2>`;
-  } else {
-    const t=view.t==='dl'?'Downloads':view.t==='liked'?'Liked Songs':view.t==='search'?'Search results':(pls.find(p=>p.id===view.id)||{}).name;
-    h=`<h1>${esc(t)}</h1><button class="pill" onclick="playList(false)">▶ Play</button><button class="pill" onclick="playList(true)">🔀 Shuffle</button>`;
-    if(view.t==='liked'&&!user)h+=`<p class="dim">Login with Google to save liked songs.</p>`;
-  }
-  h+=shown.length?shown.map((s,i)=>`<div class="row ${cur&&String(cur.id)===String(s.id)?'cur':''}" onclick="playIdx(${i})"><img src="${s.cover||DEF}"><div><b>${esc(s.title)}</b><small>${esc(s.artist)}${s.movie?' · '+esc(s.movie):''}</small></div>
-   <div onclick="event.stopPropagation()"><button class="${dl.has(s.url)?'on':''}" onclick="dlSong(${i})" title="Save for offline">⬇</button><button class="${isLiked(s)?'on':''}" onclick="like(${i})">♥</button>${admin?`<button onclick="addToPl(${i})">＋</button>`:''}${admin&&inLib(s)?`<button onclick="delSong(${i})">🗑</button>`:''}</div></div>`).join(''):'<p class="dim">Nothing here yet.</p>';
-  $('main').innerHTML=h;
-}
-function renderNow(){
-  const s=cur; $('nctx').textContent=view.t==='liked'?'Liked Songs':'Now Playing';
-  $('ncover').src=s?.cover||DEF; $('nt').textContent=s?.title||'Unknown'; $('na').textContent=s?.artist||'';
-  $('nab').innerHTML=s?`<h3 style="color:#fff">${esc(s.artist)}</h3>${songs.filter(x=>x.artist===s.artist).length} song(s) in library`:'Play a song to see details.';
-}
-/* player */
-function playIdx(i){queue=shown.slice();playAt(i)}
-async function playAt(i){idx=i;cur=queue[i];let src=cur.url;
-  if(dl.has(cur.url)){try{const r=await(await caches.open('songs')).match(cur.url);if(r)src=URL.createObjectURL(await r.blob())}catch{}}
-  audio.src=src;audio.play();$('pt').textContent=cur.title;$('pa').textContent=cur.artist;$('pcover').src=cur.cover||DEF;document.title=cur.title+' · '+cur.artist;render()}
-function playList(sh){if(!shown.length)return;shuffle=sh;$('sh').classList.toggle('on',shuffle);queue=shown.slice();playAt(sh?Math.floor(Math.random()*queue.length):0)}
-function next(auto){
-  if(!queue.length)return;
-  if(auto&&repeat==2){audio.currentTime=0;return audio.play()}
-  if(shuffle&&queue.length>1){let j;do{j=Math.floor(Math.random()*queue.length)}while(j===idx);return playAt(j)}
-  if(idx+1>=queue.length){if(auto&&repeat==0)return;return playAt(0)}
-  playAt(idx+1);
-}
-$('next').onclick=()=>next(false); audio.onended=()=>next(true);
-$('prev').onclick=()=>queue.length&&(audio.currentTime>3?audio.currentTime=0:playAt((idx-1+queue.length)%queue.length));
-$('pp').onclick=()=>audio.paused?(cur?audio.play():playList(false)):audio.pause();
-audio.onplay=()=>$('pp').textContent='⏸';audio.onpause=()=>$('pp').textContent='▶';
-$('sh').onclick=()=>{shuffle=!shuffle;$('sh').classList.toggle('on',shuffle)};
-$('rp').onclick=()=>{repeat=(repeat+1)%3;$('rp').textContent=repeat==2?'🔂':'🔁';$('rp').classList.toggle('on',repeat>0)};
-audio.ontimeupdate=()=>{$('cur').textContent=fmt(audio.currentTime);$('dur').textContent=fmt(audio.duration);$('seek').value=audio.duration?audio.currentTime/audio.duration*100:0};
-$('seek').oninput=e=>audio.currentTime=e.target.value/100*audio.duration;
-$('vol').oninput=e=>audio.volume=e.target.value;audio.volume=.8;
-/* offline downloads */
-async function dlSong(i){const s=shown[i],c=await caches.open('songs');
-  if(dl.has(s.url)){await c.delete(s.url);dl.delete(s.url)}
-  else{try{const r=await fetch(s.url);if(!r.ok)throw 0;await c.put(s.url,r);dl.add(s.url)}catch{return alert('Could not save this song (its host may block downloads).')}}
-  localStorage.setItem('dl',JSON.stringify([...dl]));render()}
-audio.onerror=()=>{if(!navigator.onLine)alert('You are offline. Only songs marked ⬇ can play.')};
-/* likes + admin */
-async function like(i){
-  if(!user)return login(); const s=shown[i], id=String(s.id);
-  if(isLiked(s))await sb.from('likes').delete().eq('song_id',id);
-  else await sb.from('likes').insert({song_id:id,song:{id,title:s.title,artist:s.artist,cover:s.cover,url:s.url}});
-  load();
-}
-async function ensureSong(s){if(inLib(s))return s.id;const r=await sb.from('songs').insert({title:s.title,artist:s.artist,cover:s.cover,url:s.url}).select().single();return r.data.id}
-async function addToPl(i){
-  const n=prompt('Add to which playlist?\n'+pls.map((p,j)=>(j+1)+'. '+p.name).join('\n'),'1'),p=pls[(+n||0)-1];if(!p)return;
-  const sid=await ensureSong(shown[i]);await sb.from('playlist_songs').insert({playlist_id:p.id,song_id:sid});load();
-}
-async function delSong(i){if(confirm('Delete song for everyone?')){await sb.from('songs').delete().eq('id',shown[i].id);load()}}
-$('newPl').onclick=async()=>{const n=prompt('Playlist name');if(n){await sb.from('playlists').insert({name:n});load()}};
-$('acc').onclick=async()=>{if(!user)login();else if(confirm('Log out?'))await sb.auth.signOut()};
-$('addForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);
-  const up=async file=>{const n=Date.now()+'-'+file.name.replace(/\W+/g,'_');const r=await sb.storage.from('music').upload(n,file);if(r.error){alert(r.error.message);throw 0}return sb.storage.from('music').getPublicUrl(n).data.publicUrl};
-  const a=f.get('audio'),c=f.get('coverFile');
-  const url=a&&a.size?await up(a):f.get('url'); if(!url)return alert('Add an audio file or URL');
-  const cover=c&&c.size?await up(c):f.get('cover')||null;
-  const r=await sb.from('songs').insert({title:f.get('title'),artist:f.get('artist')||'Unknown',movie:f.get('movie')||null,cover,url}).select().single();
-  if(r.error)return alert(r.error.message);
-  if(f.get('pl'))await sb.from('playlist_songs').insert({playlist_id:f.get('pl'),song_id:r.data.id});
-  $('addDlg').close();e.target.reset();load();
-};
-/* search = library + iTunes previews */
-let t;$('q').oninput=e=>{clearTimeout(t);const q=e.target.value.trim();
-  t=setTimeout(async()=>{ if(!q)return go({t:'home'});
-    results=songs.filter(s=>(s.title+' '+s.artist+' '+(s.movie||'')).toLowerCase().includes(q.toLowerCase()));
-    try{const r=await (await fetch('https://itunes.apple.com/search?media=music&limit=15&term='+encodeURIComponent(q))).json();
-      r.results.filter(x=>x.previewUrl).forEach(x=>results.push({id:'it'+x.trackId,title:x.trackName,artist:x.artistName,cover:x.artworkUrl100.replace('100x100','300x300'),url:x.previewUrl}))}catch{}
-    go({t:'search'})},400)};
-/* song request -> WhatsApp */
-$('reqBtn').onclick=()=>$('reqDlg').showModal();
-$('reqForm').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
-  await sb.from('requests').insert({song:f.song,artist:f.artist,movie:f.movie||null,user_email:user?.email||null});
-  const m=`🎵 Song request\nSong: ${f.song}\nArtist: ${f.artist}\nMovie: ${f.movie||'-'}\nFrom: ${user?.email||'guest'}`;
-  window.open(`https://wa.me/${CFG.wa}?text=${encodeURIComponent(m)}`,'_blank');$('reqDlg').close();e.target.reset()};
-/* install app */
-let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});
-$('inst').onclick=()=>{if(dp){dp.prompt();dp=null;return}
-  alert(/iphone|ipad|ipod/i.test(navigator.userAgent)?'On iPhone: tap the Share button in Safari, then "Add to Home Screen".':'Open your browser menu (⋮) and tap "Install app" or "Add to Home screen".')};
-if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('inst').style.display='none';
-addEventListener('appinstalled',()=>$('inst').style.display='none');
-document.querySelector('footer .l').onclick=()=>{if(innerWidth<=900)$('now').classList.add('open')};
-$('nclose').onclick=()=>$('now').classList.remove('open');
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
-/* admin button appears in library header when admin */
-new MutationObserver(()=>{if(admin&&!$('addBtn')){const b=document.createElement('button');b.id='addBtn';b.className='ic';b.textContent='🎵';b.title='Add song';b.onclick=()=>{$('plSel').innerHTML='<option value="">— none —</option>'+pls.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');$('addDlg').showModal()};$('newPl').before(b)}}).observe($('lib'),{childList:true});
-</script></body></html>
+    body {
+      background: #05030f;
+      color: #fff;
+      font-family: Georgia, 'Times New Roman', serif;
+      height: 100vh;
+      height: 100dvh;
+      display: grid;
+      grid-template-rows: 76px 1fr 110px;
+      grid-template-columns: 340px 1fr 380px;
+      gap: 10px;
+      padding: 0 14px 12px
+    }
+
+    button {
+      background: none;
+      border: 0;
+      color: #9ab;
+      cursor: pointer;
+      font-size: 18px;
+      font-family: inherit
+    }
+
+    button:hover {
+      color: #fff
+    }
+
+    header {
+      grid-column: 1/4;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      border-bottom: 1px solid #fff;
+      padding: 0 10px
+    }
+
+    .ic {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #000;
+      border: 1px solid #333;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      overflow: hidden;
+      color: #fff;
+      flex: none
+    }
+
+    .ic img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover
+    }
+
+    .ic:hover {
+      box-shadow: 0 0 14px #2d8cff
+    }
+
+    #q {
+      flex: 1;
+      background: #242424;
+      border: 1px solid #444;
+      color: #fff;
+      padding: 14px 20px;
+      border-radius: 30px;
+      font-size: 16px;
+      font-family: inherit
+    }
+
+    #inst {
+      color: #2d8cff;
+      font-size: 24px
+    }
+
+    .side,
+    .main,
+    .now {
+      border-radius: 10px;
+      overflow: auto;
+      padding: 14px
+    }
+
+    .side {
+      background: #0b0a3a;
+      border: 1px solid #1d1d70
+    }
+
+    .main {
+      background: linear-gradient(160deg, #3a0ca3 0%, #1b0a6b 45%, #0a0630 100%)
+    }
+
+    .now {
+      background: #000;
+      border: 1px solid #4b1fc7;
+      padding: 0
+    }
+
+    .side h3,
+    .now h3 {
+      font-size: 26px;
+      font-weight: 400;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px
+    }
+
+    .chips span,
+    .pills span {
+      border: 1px solid #fff;
+      border-radius: 12px;
+      padding: 2px 10px;
+      margin-right: 8px;
+      font-size: 17px;
+      display: inline-block
+    }
+
+    .pills span {
+      margin-bottom: 16px;
+      font-size: 20px
+    }
+
+    .it {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      color: #2d8cff;
+      font-weight: 700;
+      font-size: 18px
+    }
+
+    .it small {
+      display: block;
+      color: #aab;
+      font-weight: 400
+    }
+
+    .it:hover,
+    .it.on {
+      background: #18187a;
+      box-shadow: 0 0 12px #2d8cff55
+    }
+
+    .it img {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      object-fit: cover
+    }
+
+    .tiles {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 22px
+    }
+
+    .tile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #1a1a7a99;
+      border: 1px solid #33339a;
+      border-radius: 6px;
+      cursor: pointer;
+      color: #2d8cff;
+      font-weight: 700;
+      overflow: hidden
+    }
+
+    .tile img {
+      width: 56px;
+      height: 56px;
+      object-fit: cover
+    }
+
+    .tile:hover {
+      box-shadow: 0 0 18px #2d8cffaa;
+      transform: translateY(-2px)
+    }
+
+    .cards {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 20px
+    }
+
+    .card {
+      flex: none;
+      width: 236px;
+      padding: 10px;
+      border: 1px solid #b8860b;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #1a0a5a88
+    }
+
+    .card img {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: 6px
+    }
+
+    .card:hover {
+      box-shadow: 0 0 18px #ffb34788
+    }
+
+    .card p {
+      margin-top: 8px
+    }
+
+    .card small {
+      color: #bbb
+    }
+
+    .sub {
+      font-size: 14px
+    }
+
+    h1 {
+      font-size: 44px;
+      margin: 8px 0
+    }
+
+    h2 {
+      margin: 6px 0 12px;
+      font-size: 24px
+    }
+
+    .dim {
+      color: #aab
+    }
+
+    .pill {
+      background: #fff;
+      color: #000;
+      border-radius: 24px;
+      padding: 9px 20px;
+      font-weight: 700;
+      font-size: 15px;
+      margin: 0 8px 14px 0
+    }
+
+    .pill:hover {
+      color: #000;
+      box-shadow: 0 0 14px #fff
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 48px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 7px;
+      border-radius: 6px;
+      cursor: pointer
+    }
+
+    .row:hover {
+      background: #ffffff1c
+    }
+
+    .row img {
+      width: 48px;
+      height: 48px;
+      border-radius: 4px;
+      object-fit: cover
+    }
+
+    .row small {
+      color: #bbb;
+      display: block
+    }
+
+    .row.cur b {
+      color: #1ed760
+    }
+
+    .on {
+      color: #1ed760 !important
+    }
+
+    .now .hd {
+      padding: 14px 18px;
+      border-bottom: 1px solid #333
+    }
+
+    .big {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      display: block
+    }
+
+    .np {
+      background: linear-gradient(180deg, #4b1fff, #a000d0 70%, #000);
+      padding: 14px 18px 20px
+    }
+
+    .np h1 {
+      font-size: 46px;
+      color: #c4efd9
+    }
+
+    .about {
+      padding: 14px 18px
+    }
+
+    footer {
+      grid-column: 1/4;
+      background: #0d0d0d;
+      border-radius: 12px;
+      display: grid;
+      grid-template-columns: 1fr 2fr 1fr;
+      align-items: center;
+      padding: 0 20px
+    }
+
+    footer .l {
+      display: flex;
+      gap: 12px;
+      align-items: center
+    }
+
+    footer .l img {
+      width: 68px;
+      height: 68px;
+      border-radius: 6px;
+      object-fit: cover
+    }
+
+    .c {
+      text-align: center
+    }
+
+    .c button {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #111;
+      border: 1px solid #333;
+      margin: 0 4px;
+      font-size: 18px;
+      color: #fff
+    }
+
+    .c .pp {
+      background: #fff;
+      color: #000
+    }
+
+    .bar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 13px;
+      color: #bbb
+    }
+
+    .bar input {
+      flex: 1;
+      accent-color: #1ed760
+    }
+
+    .v {
+      text-align: right
+    }
+
+    .v input {
+      accent-color: #1ed760
+    }
+
+    dialog {
+      background: #1b1b4a;
+      color: #fff;
+      border: 1px solid #4b1fc7;
+      border-radius: 12px;
+      padding: 24px;
+      margin: auto
+    }
+
+    dialog form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 330px
+    }
+
+    dialog input,
+    dialog select {
+      background: #0a0a2a;
+      border: 1px solid #444;
+      color: #fff;
+      padding: 10px;
+      border-radius: 6px;
+      font-family: inherit
+    }
+
+    dialog label {
+      font-size: 12px;
+      color: #aab
+    }
+
+    #bnav,
+    #nclose {
+      display: none
+    }
+
+    @media(max-width:900px) {
+
+      html,
+      body {
+        overflow-x: hidden;
+        max-width: 100vw
+      }
+
+      body {
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        padding: env(safe-area-inset-top) 8px env(safe-area-inset-bottom);
+        gap: 6px
+      }
+
+      header {
+        gap: 8px;
+        padding: 6px 0;
+        flex: none
+      }
+
+      header .ic {
+        width: 38px;
+        height: 38px;
+        font-size: 17px
+      }
+
+      header>.ic:first-child svg {
+        width: 38px
+      }
+
+      header .ic[title="Notifications"],
+      header .ic[title="Friends"] {
+        display: none
+      }
+
+      #q {
+        min-width: 0;
+        padding: 10px 14px;
+        font-size: 15px
+      }
+
+      #inst {
+        font-size: 0;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #000;
+        border: 1px solid #333;
+        flex: none
+      }
+
+      #inst::before {
+        content: '⬇';
+        font-size: 17px;
+        color: #2d8cff
+      }
+
+      .side,
+      .now {
+        display: none
+      }
+
+      body.lib .side {
+        display: block;
+        flex: 1;
+        min-height: 0
+      }
+
+      body.lib .main {
+        display: none
+      }
+
+      .main {
+        flex: 1;
+        min-height: 0;
+        padding: 10px
+      }
+
+      h1 {
+        font-size: 30px
+      }
+
+      h2 {
+        font-size: 20px
+      }
+
+      .pills span {
+        font-size: 15px
+      }
+
+      .tiles {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px
+      }
+
+      .tile {
+        font-size: 14px
+      }
+
+      .tile img {
+        width: 44px;
+        height: 44px
+      }
+
+      .card {
+        width: 150px
+      }
+
+      .row {
+        grid-template-columns: 44px minmax(0, 1fr) auto
+      }
+
+      .row b,
+      .row small {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap
+      }
+
+      .row img {
+        width: 44px;
+        height: 44px
+      }
+
+      footer {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 6px 10px;
+        flex: none;
+        border-radius: 10px
+      }
+
+      footer .l img {
+        width: 44px;
+        height: 44px
+      }
+
+      .l>div {
+        min-width: 0
+      }
+
+      .l br {
+        display: none
+      }
+
+      .l b,
+      .l small {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap
+      }
+
+      .c button {
+        width: 34px;
+        height: 34px;
+        font-size: 15px
+      }
+
+      .bar {
+        margin-top: 4px
+      }
+
+      .v {
+        display: none
+      }
+
+      #bnav {
+        display: flex;
+        flex: none;
+        justify-content: space-around;
+        background: #0b0a3a;
+        border-radius: 10px;
+        padding: 4px 0
+      }
+
+      #bnav button {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        font-size: 18px;
+        color: #cde;
+        padding: 2px 10px
+      }
+
+      #bnav small {
+        font-size: 11px;
+        color: #9ab
+      }
+
+      .now.open {
+        display: block;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 176px;
+        z-index: 50
+      }
+
+      .now .hd {
+        position: relative
+      }
+
+      #nclose {
+        display: block;
+        position: absolute;
+        right: 12px;
+        top: 12px;
+        font-size: 22px;
+        color: #fff
+      }
+
+      dialog form {
+        width: min(330px, 76vw)
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="ic" style="background:none"><img src="icon-192.png" alt="Sangeet logo"></div>
+    <button class="ic" onclick="go({t:'home'})">🏠</button>
+    <input id="q" placeholder="What do you want to play?">
+    <button id="inst">⬇ InstallAPP</button>
+    <button class="ic" id="reqBtn" title="Request a song">🎤</button>
+    <button class="ic" title="Notifications">🔔</button><button class="ic" title="Friends">👥</button>
+    <button class="ic" id="acc" title="Account"></button>
+  </header>
+  <div class="side">
+    <h3>YourLibrary <span><button class="ic" id="newPl" style="display:none">＋</button></span></h3>
+    <div class="chips"><span>Playlist</span><span>Artist</span><span>Albums</span></div>
+    <h3 style="margin:14px 0 4px;font-size:22px">Recents</h3>
+    <div id="lib"></div>
+  </div>
+  <div class="main" id="main"></div>
+  <div class="now" id="now">
+    <div class="hd">
+      <h3 id="nctx" style="margin:0">Liked Songs</h3><button id="nclose">✕</button>
+    </div>
+    <img class="big" id="ncover">
+    <div class="np">
+      <h1 id="nt">Unknown</h1>
+      <div id="na"></div>
+    </div>
+    <div class="about">
+      <h2>About the Artist</h2>
+      <div id="nab" class="dim"></div>
+    </div>
+  </div>
+  <footer>
+    <div class="l"><img id="pcover">
+      <div><b id="pt">Nothing playing</b><br><small id="pa" class="dim"></small></div>
+    </div>
+    <div class="c"><button id="sh" title="Shuffle">🔀</button><button id="prev">⏮</button><button class="pp"
+        id="pp">▶</button><button id="next">⏭</button><button id="rp" title="Repeat">🔁</button>
+      <div class="bar"><span id="cur">0:00</span><input type="range" id="seek" value="0"><span id="dur">0:00</span>
+      </div>
+    </div>
+    <div class="v">🔊 <input type="range" id="vol" min="0" max="1" step=".05" value=".8"></div>
+  </footer>
+  <dialog id="reqDlg">
+    <form id="reqForm">
+      <h3>🎤 Request a song</h3><label>Song name</label><input name="song" required><label>Artist name</label><input
+        name="artist" required><label>Movie name (optional)</label><input name="movie"><button class="pill">Send on
+        WhatsApp</button>
+    </form>
+  </dialog>
+  <dialog id="addDlg">
+    <form id="addForm">
+      <h3>Add song (admin)</h3><label>Title</label><input name="title" required><label>Artist</label><input
+        name="artist"><label>Movie / album</label><input name="movie">
+      <label>Audio file</label><input type="file" name="audio" accept="audio/*"><label>…or audio URL</label><input
+        name="url"><label>Cover image file</label><input type="file" name="coverFile" accept="image/*"><label>…or cover
+        URL</label><input name="cover"><label>Add to playlist</label><select name="pl" id="plSel"></select><button
+        class="pill">Save</button>
+    </form>
+  </dialog>
+  <nav id="bnav"><button onclick="go({t:'home'})">🏠<small>Home</small></button><button
+      onclick="go({t:'lib'})">📚<small>Library</small></button><button
+      onclick="go({t:'liked'})">♥<small>Liked</small></button><button
+      onclick="go({t:'dl'})">⬇<small>Offline</small></button></nav>
+  <audio id="audio"></audio>
+  <script src="config.js"></script>
+  <script>
+    const sb = supabase.createClient(CFG.url, CFG.key, { auth: { flowType: 'implicit', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true } }), $ = id => document.getElementById(id), audio = $('audio');
+    const svg = s => 'data:image/svg+xml,' + encodeURIComponent(s);
+    const DEF = svg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#111"/><circle cx="50" cy="38" r="18" fill="#ddd"/><path d="M15 95c0-24 15-34 35-34s35 10 35 34z" fill="#ddd"/></svg>');
+    const HEART = svg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4b1fff"/><stop offset="1" stop-color="#c4efd9"/></linearGradient></defs><rect width="100" height="100" fill="url(#g)"/><path d="M50 74C20 52 24 28 40 28c6 0 9 4 10 7 1-3 4-7 10-7 16 0 20 24-10 46z" fill="#fff"/></svg>');
+    let dl = new Set(JSON.parse(localStorage.getItem('dl') || '[]'));
+    let dbErr = '', user = null, admin = false, songs = [], pls = [], links = [], liked = [], results = [], shown = [], queue = [], idx = -1, cur = null, shuffle = false, repeat = 0, view = { t: 'home' };
+    const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const fmt = s => isNaN(s) ? '0:00' : Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+    const plSongs = p => links.filter(l => l.playlist_id === p.id).map(l => songs.find(s => s.id === l.song_id)).filter(Boolean);
+    const plCover = p => p.cover || (plSongs(p)[0] || {}).cover || DEF;
+    const isLiked = s => liked.some(x => String(x.id) === String(s.id)), inLib = s => songs.some(x => x.id === s.id);
+
+    async function load() {
+      const [s, p, l] = await Promise.all([sb.from('songs').select('*').order('created_at'), sb.from('playlists').select('*').order('created_at'), sb.from('playlist_songs').select('*')]);
+      if ((s.error || p.error) && /fetch|network/i.test((s.error || p.error).message)) { const c = JSON.parse(localStorage.getItem('lib') || 'null'); if (c) { ({ songs, pls, links, liked, admin } = c); dbErr = '📴 Offline mode: showing your saved library. Play songs marked ⬇.'; return render() } }
+      songs = s.data || []; pls = p.data || []; links = l.data || []; dbErr = [s, p, l].filter(r => r.error).map(r => r.error.message).join(' | ');
+      if (user) {
+        const k = await sb.from('likes').select('song').order('created_at', { ascending: false }); liked = (k.data || []).map(r => r.song);
+        const a = await sb.from('admins').select('email'); admin = !!(a.data && a.data.length)
+      } else { liked = []; admin = false }
+      try { localStorage.setItem('lib', JSON.stringify({ songs, pls, links, liked, admin })) } catch { }
+      render();
+    }
+    { const q = new URLSearchParams(location.search + '&' + location.hash.slice(1)); if (q.get('error_description')) alert('Login error: ' + q.get('error_description')) }
+    sb.auth.getSession().then(({ data }) => {
+      user = data.session?.user || null;
+      if (user && (location.hash.includes('access_token') || location.search.includes('code='))) history.replaceState(null, '', location.pathname); load()
+    });
+    sb.auth.onAuthStateChange((_e, s) => { user = s?.user || null; setTimeout(load, 0) });
+    const login = () => sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin } });
+
+    function render() {
+      document.body.classList.toggle('lib', view.t === 'lib');
+      $('acc').innerHTML = `<img referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=DEF" src="${user?.user_metadata?.avatar_url || DEF}">`;
+      $('acc').title = user ? 'Logged in as ' + user.email + (admin ? ' (admin) — click to log out' : ' — click to log out') : 'Login with Google';
+      $('newPl').style.display = admin ? 'grid' : 'none';
+      $('lib').innerHTML = `<div class="it ${view.t === 'liked' ? 'on' : ''}" onclick="go({t:'liked'})"><img src="${HEART}"><div>LikedSongs<small>Playlist.${liked.length}Songs</small></div></div><div class="it ${view.t === 'dl' ? 'on' : ''}" onclick="go({t:'dl'})"><img src="${HEART}" style="filter:hue-rotate(120deg)"><div>Downloads<small>Available offline</small></div></div>` +
+        pls.map(p => `<div class="it ${view.id === p.id ? 'on' : ''}" onclick="go({t:'pl',id:'${p.id}'})"><img src="${plCover(p)}"><div>${esc(p.name)}<small>Playlist</small></div></div>`).join('');
+      renderMain(); renderNow();
+    }
+    function go(v) { view = v; render() }
+    function listFor() { return view.t === 'dl' ? [...songs, ...liked].filter((s, i, a) => dl.has(s.url) && a.findIndex(x => x.url === s.url) === i) : view.t === 'liked' ? liked : view.t === 'pl' ? plSongs(pls.find(p => p.id === view.id) || { id: 0 }) : view.t === 'search' ? results : songs }
+    const tile = (n, img, c) => `<div class="tile" onclick="${c}"><img src="${img}">${esc(n)}</div>`;
+    function renderMain() {
+      shown = listFor(); let h = (dbErr ? `<p style="background:#a00;padding:10px;border-radius:6px;margin-bottom:10px">⚠ Database error: ${esc(dbErr)}</p>` : '') + (user && !admin ? `<p class="dim" style="margin-bottom:8px">Logged in as ${esc(user.email)} — not admin</p>` : '');
+      if (view.t === 'home') {
+        h = `<div class="pills"><span>ALL</span><span>MUSIC</span><span>PODCASTS</span></div><div class="tiles">${tile('Liked Songs', HEART, "go({t:'liked'})")}${pls.slice(0, 7).map(p => tile(p.name, plCover(p), `go({t:'pl',id:'${p.id}'})`)).join('')}</div>
+     <div class="sub">MADE FOR</div><h2>${esc((user?.user_metadata?.full_name || 'YOU').toUpperCase())}</h2>
+     <div class="cards">${pls.map(p => `<div class="card" onclick="go({t:'pl',id:'${p.id}'})"><img src="${plCover(p)}"><p>${esc(p.name)}</p><small>${plSongs(p).length} songs</small></div>`).join('')}</div><h2>All songs</h2>`;
+      } else {
+        const t = view.t === 'dl' ? 'Downloads' : view.t === 'liked' ? 'Liked Songs' : view.t === 'search' ? 'Search results' : (pls.find(p => p.id === view.id) || {}).name;
+        h = `<h1>${esc(t)}</h1><button class="pill" onclick="playList(false)">▶ Play</button><button class="pill" onclick="playList(true)">🔀 Shuffle</button>`;
+        if (view.t === 'liked' && !user) h += `<p class="dim">Login with Google to save liked songs.</p>`;
+      }
+      h += shown.length ? shown.map((s, i) => `<div class="row ${cur && String(cur.id) === String(s.id) ? 'cur' : ''}" onclick="playIdx(${i})"><img src="${s.cover || DEF}"><div><b>${esc(s.title)}</b><small>${esc(s.artist)}${s.movie ? ' · ' + esc(s.movie) : ''}</small></div>
+   <div onclick="event.stopPropagation()"><button class="${dl.has(s.url) ? 'on' : ''}" onclick="dlSong(${i})" title="Save for offline">⬇</button><button class="${isLiked(s) ? 'on' : ''}" onclick="like(${i})">♥</button>${admin ? `<button onclick="addToPl(${i})">＋</button>` : ''}${admin && inLib(s) ? `<button onclick="delSong(${i})">🗑</button>` : ''}</div></div>`).join('') : '<p class="dim">Nothing here yet.</p>';
+      $('main').innerHTML = h;
+    }
+    function renderNow() {
+      const s = cur; $('nctx').textContent = view.t === 'liked' ? 'Liked Songs' : 'Now Playing';
+      $('ncover').src = s?.cover || DEF; $('nt').textContent = s?.title || 'Unknown'; $('na').textContent = s?.artist || '';
+      $('nab').innerHTML = s ? `<h3 style="color:#fff">${esc(s.artist)}</h3>${songs.filter(x => x.artist === s.artist).length} song(s) in library` : 'Play a song to see details.';
+    }
+    /* player */
+    function playIdx(i) { queue = shown.slice(); playAt(i) }
+    async function playAt(i) {
+      idx = i; cur = queue[i]; let src = cur.url;
+      if (dl.has(cur.url)) { try { const r = await (await caches.open('songs')).match(cur.url); if (r) src = URL.createObjectURL(await r.blob()) } catch { } }
+      audio.src = src; audio.play(); $('pt').textContent = cur.title; $('pa').textContent = cur.artist; $('pcover').src = cur.cover || DEF; document.title = cur.title + ' · ' + cur.artist; render()
+    }
+    function playList(sh) { if (!shown.length) return; shuffle = sh; $('sh').classList.toggle('on', shuffle); queue = shown.slice(); playAt(sh ? Math.floor(Math.random() * queue.length) : 0) }
+    function next(auto) {
+      if (!queue.length) return;
+      if (auto && repeat == 2) { audio.currentTime = 0; return audio.play() }
+      if (shuffle && queue.length > 1) { let j; do { j = Math.floor(Math.random() * queue.length) } while (j === idx); return playAt(j) }
+      if (idx + 1 >= queue.length) { if (auto && repeat == 0) return; return playAt(0) }
+      playAt(idx + 1);
+    }
+    $('next').onclick = () => next(false); audio.onended = () => next(true);
+    $('prev').onclick = () => queue.length && (audio.currentTime > 3 ? audio.currentTime = 0 : playAt((idx - 1 + queue.length) % queue.length));
+    $('pp').onclick = () => audio.paused ? (cur ? audio.play() : playList(false)) : audio.pause();
+    audio.onplay = () => $('pp').textContent = '⏸'; audio.onpause = () => $('pp').textContent = '▶';
+    $('sh').onclick = () => { shuffle = !shuffle; $('sh').classList.toggle('on', shuffle) };
+    $('rp').onclick = () => { repeat = (repeat + 1) % 3; $('rp').textContent = repeat == 2 ? '🔂' : '🔁'; $('rp').classList.toggle('on', repeat > 0) };
+    audio.ontimeupdate = () => { $('cur').textContent = fmt(audio.currentTime); $('dur').textContent = fmt(audio.duration); $('seek').value = audio.duration ? audio.currentTime / audio.duration * 100 : 0 };
+    $('seek').oninput = e => audio.currentTime = e.target.value / 100 * audio.duration;
+    $('vol').oninput = e => audio.volume = e.target.value; audio.volume = .8;
+    /* offline downloads */
+    async function dlSong(i) {
+      const s = shown[i], c = await caches.open('songs');
+      if (dl.has(s.url)) { await c.delete(s.url); dl.delete(s.url) }
+      else { try { const r = await fetch(s.url); if (!r.ok) throw 0; await c.put(s.url, r); dl.add(s.url) } catch { return alert('Could not save this song (its host may block downloads).') } }
+      localStorage.setItem('dl', JSON.stringify([...dl])); render()
+    }
+    audio.onerror = () => { if (!navigator.onLine) alert('You are offline. Only songs marked ⬇ can play.') };
+    /* likes + admin */
+    async function like(i) {
+      if (!user) return login(); const s = shown[i], id = String(s.id);
+      if (isLiked(s)) await sb.from('likes').delete().eq('song_id', id);
+      else await sb.from('likes').insert({ song_id: id, song: { id, title: s.title, artist: s.artist, cover: s.cover, url: s.url } });
+      load();
+    }
+    async function ensureSong(s) { if (inLib(s)) return s.id; const r = await sb.from('songs').insert({ title: s.title, artist: s.artist, cover: s.cover, url: s.url }).select().single(); return r.data.id }
+    async function addToPl(i) {
+      const n = prompt('Add to which playlist?\n' + pls.map((p, j) => (j + 1) + '. ' + p.name).join('\n'), '1'), p = pls[(+n || 0) - 1]; if (!p) return;
+      const sid = await ensureSong(shown[i]); await sb.from('playlist_songs').insert({ playlist_id: p.id, song_id: sid }); load();
+    }
+    async function delSong(i) { if (confirm('Delete song for everyone?')) { await sb.from('songs').delete().eq('id', shown[i].id); load() } }
+    $('newPl').onclick = async () => { const n = prompt('Playlist name'); if (n) { await sb.from('playlists').insert({ name: n }); load() } };
+    $('acc').onclick = async () => { if (!user) login(); else if (confirm('Log out?')) await sb.auth.signOut() };
+    $('addForm').onsubmit = async e => {
+      e.preventDefault(); const f = new FormData(e.target);
+      const up = async file => { const n = Date.now() + '-' + file.name.replace(/\W+/g, '_'); const r = await sb.storage.from('music').upload(n, file); if (r.error) { alert(r.error.message); throw 0 } return sb.storage.from('music').getPublicUrl(n).data.publicUrl };
+      const a = f.get('audio'), c = f.get('coverFile');
+      const url = a && a.size ? await up(a) : f.get('url'); if (!url) return alert('Add an audio file or URL');
+      const cover = c && c.size ? await up(c) : f.get('cover') || null;
+      const r = await sb.from('songs').insert({ title: f.get('title'), artist: f.get('artist') || 'Unknown', movie: f.get('movie') || null, cover, url }).select().single();
+      if (r.error) return alert(r.error.message);
+      if (f.get('pl')) await sb.from('playlist_songs').insert({ playlist_id: f.get('pl'), song_id: r.data.id });
+      $('addDlg').close(); e.target.reset(); load();
+    };
+    /* search = library + iTunes previews */
+    let t; $('q').oninput = e => {
+      clearTimeout(t); const q = e.target.value.trim();
+      t = setTimeout(async () => {
+        if (!q) return go({ t: 'home' });
+        results = songs.filter(s => (s.title + ' ' + s.artist + ' ' + (s.movie || '')).toLowerCase().includes(q.toLowerCase()));
+        try {
+          const r = await (await fetch('https://itunes.apple.com/search?media=music&limit=15&term=' + encodeURIComponent(q))).json();
+          r.results.filter(x => x.previewUrl).forEach(x => results.push({ id: 'it' + x.trackId, title: x.trackName, artist: x.artistName, cover: x.artworkUrl100.replace('100x100', '300x300'), url: x.previewUrl }))
+        } catch { }
+        go({ t: 'search' })
+      }, 400)
+    };
+    /* song request -> WhatsApp */
+    $('reqBtn').onclick = () => $('reqDlg').showModal();
+    $('reqForm').onsubmit = async e => {
+      e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
+      await sb.from('requests').insert({ song: f.song, artist: f.artist, movie: f.movie || null, user_email: user?.email || null });
+      const m = `🎵 Song request\nSong: ${f.song}\nArtist: ${f.artist}\nMovie: ${f.movie || '-'}\nFrom: ${user?.email || 'guest'}`;
+      window.open(`https://wa.me/${CFG.wa}?text=${encodeURIComponent(m)}`, '_blank'); $('reqDlg').close(); e.target.reset()
+    };
+    /* install app */
+    let dp; addEventListener('beforeinstallprompt', e => { e.preventDefault(); dp = e });
+    $('inst').onclick = () => {
+      if (dp) { dp.prompt(); dp = null; return }
+      alert(/iphone|ipad|ipod/i.test(navigator.userAgent) ? 'On iPhone: tap the Share button in Safari, then "Add to Home Screen".' : 'Open your browser menu (⋮) and tap "Install app" or "Add to Home screen".')
+    };
+    if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('inst').style.display = 'none';
+    addEventListener('appinstalled', () => $('inst').style.display = 'none');
+    document.querySelector('footer .l').onclick = () => { if (innerWidth <= 900) $('now').classList.add('open') };
+    $('nclose').onclick = () => $('now').classList.remove('open');
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+    /* admin button appears in library header when admin */
+    new MutationObserver(() => { if (admin && !$('addBtn')) { const b = document.createElement('button'); b.id = 'addBtn'; b.className = 'ic'; b.textContent = '🎵'; b.title = 'Add song'; b.onclick = () => { $('plSel').innerHTML = '<option value="">— none —</option>' + pls.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join(''); $('addDlg').showModal() }; $('newPl').before(b) } }).observe($('lib'), { childList: true });
+  </script>
+</body>
+
+</html>

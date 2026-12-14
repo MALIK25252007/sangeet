@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <title>Spotify Clone</title>
+  <title>Sangeet</title>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#000">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -668,6 +668,7 @@
     <button class="ic" title="Notifications">🔔</button><button class="ic" title="Friends">👥</button>
     <button class="ic" id="acc" title="Account"></button>
   </header>
+  </header>
   <div class="side">
     <h3>YourLibrary <span><button class="ic" id="newPl" style="display:none">＋</button></span></h3>
     <div class="chips"><span>Playlist</span><span>Artist</span><span>Albums</span></div>
@@ -851,10 +852,13 @@
       t = setTimeout(async () => {
         if (!q) return go({ t: 'home' });
         results = songs.filter(s => (s.title + ' ' + s.artist + ' ' + (s.movie || '')).toLowerCase().includes(q.toLowerCase()));
-        try {
-          const r = await (await fetch('https://itunes.apple.com/search?media=music&limit=15&term=' + encodeURIComponent(q))).json();
-          r.results.filter(x => x.previewUrl).forEach(x => results.push({ id: 'it' + x.trackId, title: x.trackName, artist: x.artistName, cover: x.artworkUrl100.replace('100x100', '300x300'), url: x.previewUrl }))
-        } catch { }
+        const enc = encodeURIComponent(q), j = u => fetch(u).then(r => r.json()), A = 'SPOTIFYCLONE';
+        const [au, jm, it] = await Promise.allSettled([
+          j(`https://api.audius.co/v1/tracks/search?query=${enc}&limit=10&app_name=${A}`).then(r => (r.data || []).filter(x => x.is_streamable !== false).map(x => ({ id: 'au' + x.id, title: x.title, artist: x.user?.name || 'Audius', movie: 'Full song · Audius', cover: x.artwork?.['480x480'] || x.artwork?.['150x150'], url: `https://api.audius.co/v1/tracks/${x.id}/stream?app_name=${A}` }))),
+          CFG.jamendo ? j(`https://api.jamendo.com/v3.0/tracks/?client_id=${CFG.jamendo}&format=json&limit=10&audioformat=mp32&search=${enc}`).then(r => (r.results || []).map(x => ({ id: 'jm' + x.id, title: x.name, artist: x.artist_name, movie: 'Full song · Jamendo', cover: x.image, url: x.audio }))) : [],
+          j(`https://itunes.apple.com/search?media=music&limit=10&term=${enc}`).then(r => r.results.filter(x => x.previewUrl).map(x => ({ id: 'it' + x.trackId, title: x.trackName, artist: x.artistName, movie: '30-sec preview', cover: x.artworkUrl100.replace('100x100', '300x300'), url: x.previewUrl })))
+        ]);
+        [au, jm, it].forEach(x => x.status === 'fulfilled' && results.push(...x.value));
         go({ t: 'search' })
       }, 400)
     };

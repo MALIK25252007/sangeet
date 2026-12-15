@@ -53,7 +53,7 @@
 
 | Desktop | Mobile |
 |:---:|:---:|
-| <img src="assets/screenshots/desktop.png" width="560" alt="Desktop view"/> | <img src="assets/screenshots/mobile.png" width="220" alt="Mobile view"/> |
+| <img src="Screenshot 2026-12-15 221005.png" width="560" alt="Desktop view"/> | <img src="Screenshot 2026-12-15 221058.png" width="220" alt="Mobile view"/> |
 
 </div>
 
